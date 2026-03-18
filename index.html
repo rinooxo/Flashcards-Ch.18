@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 18課 · フラッシュカード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, Roboto, sans-serif;
+            background: #121212;  /* dark background overall */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .card {
+            max-width: 780px;
+            width: 100%;
+            background: #1e1e1e;   /* dark card background */
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px #333;
+            padding: 1.8rem 1.5rem;
+            color: #f0f0f0;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            color: #ffd966;
+            border-bottom: 2px solid #3a3a3a;
+            padding-bottom: 0.6rem;
+            word-break: keep-all;
+        }
+
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: #2a2a2a;
+            border-radius: 60px;
+            padding: 6px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid #444;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.6rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+
+        .mode-btn.active {
+            background: #ffd966;
+            color: #1e1e1e;
+            box-shadow: 0 2px 8px rgba(255, 217, 102, 0.4);
+        }
+
+        .flashcard-area {
+            background: #252525;
+            border-radius: 28px;
+            padding: 2.2rem 1.8rem;
+            border: 1px solid #3d3d3d;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+            margin-bottom: 1.8rem;
+        }
+
+        .prompt {
+            font-size: 3rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .answer-section {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 1rem 0 1.5rem 0;
+            border-left: 6px solid #ffd966;
+        }
+
+        .answer-word {
+            font-size: 2.2rem;
+            font-weight: 500;
+            color: #ffd966;
+            margin-bottom: 0.8rem;
+        }
+
+        .example {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin: 0.5rem 0;
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed #444;
+        }
+
+        .example:last-child {
+            border-bottom: none;
+        }
+
+        .example-jp {
+            font-weight: 400;
+            color: #e0e0e0;
+        }
+
+        .example-en {
+            font-size: 1rem;
+            color: #aaa;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 2rem 0 1rem;
+        }
+
+        .primary-btn {
+            background: #3a3a3a;
+            border: none;
+            color: #ddd;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #555;
+            min-width: 200px;
+        }
+
+        .primary-btn:hover {
+            background: #4a4a4a;
+            color: white;
+        }
+
+        .difficulty-btn {
+            background: #2d2d2d;
+            border: 1px solid #5a5a5a;
+            color: #f0f0f0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            padding: 0.9rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 #0f0f0f;
+            flex: 1 0 120px;
+        }
+
+        .difficulty-btn.hard {
+            background: #6b2e2e;
+            border-color: #b15555;
+        }
+        .difficulty-btn.hard:hover { background: #823b3b; }
+
+        .difficulty-btn.unsure {
+            background: #7a5d2b;
+            border-color: #c9a346;
+        }
+        .difficulty-btn.unsure:hover { background: #947238; }
+
+        .difficulty-btn.easy {
+            background: #1e5f3a;
+            border-color: #3ca36b;
+        }
+        .difficulty-btn.easy:hover { background: #267b49; }
+
+        .progress {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #888;
+            margin-top: 1rem;
+        }
+
+        /* reset layout */
+        button {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="app">
+        <!-- title -->
+        <div class="title">📘 18課 フラッシュカード</div>
+
+        <!-- mode switch -->
+        <div class="mode-switch">
+            <button class="mode-btn" :class="{ active: direction === 'jp2en' }" @click="setDirection('jp2en')">🇯🇵 → 🇬🇧</button>
+            <button class="mode-btn" :class="{ active: direction === 'en2jp' }" @click="setDirection('en2jp')">🇬🇧 → 🇯🇵</button>
+        </div>
+
+        <!-- flashcard container -->
+        <div class="flashcard-area">
+            <!-- prompt (question) -->
+            <div class="prompt" v-html="currentPrompt"></div>
+
+            <!-- answer block (visible only after reveal) -->
+            <div v-if="showAnswer" class="answer-section">
+                <div v-if="direction === 'jp2en'">
+                    <div class="answer-word">{{ currentWord.meaning }}</div>
+                    <div class="example">
+                        <span class="example-jp">{{ currentWord.sampleJp }}</span><br>
+                        <span class="example-en">{{ currentWord.sampleEn }}</span>
+                    </div>
+                </div>
+                <div v-else>
+                    <div class="answer-word">{{ currentWord.word }}</div>
+                    <div class="example">
+                        <span class="example-jp">{{ currentWord.sampleJp }}</span><br>
+                        <span class="example-en">{{ currentWord.sampleEn }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- control buttons -->
+        <div class="button-row">
+            <!-- view answer button (only if answer hidden) -->
+            <button v-if="!showAnswer" class="primary-btn" @click="revealAnswer">🔎 答えを見る</button>
+        </div>
+
+        <!-- difficulty buttons (shown after answer) -->
+        <div v-if="showAnswer" class="button-row">
+            <button class="difficulty-btn hard" @click="rateHard">🔴 むずかしい</button>
+            <button class="difficulty-btn unsure" @click="rateUnsure">🟡 ちょっと不安</button>
+            <button class="difficulty-btn easy" @click="rateEasy">🟢 簡単</button>
+        </div>
+
+        <!-- tiny queue stats -->
+        <div class="progress" v-if="totalWords > 0">
+            📦 プール: {{ upcomingCount }} 語 · 復習サイクル
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <script>
+        (function() {
+            // ---------- 単語データ (みんなの日本語 18課 第2版 参考) ----------
+            const vocab = [
+                { word: "できます", meaning: "can do; be able to", sampleJp: "私はピアノができます。", sampleEn: "I can play the piano." },
+                { word: "あらいます", meaning: "wash", sampleJp: "毎朝、顔をあらいます。", sampleEn: "I wash my face every morning." },
+                { word: "ひきます", meaning: "play (string instrument/piano)", sampleJp: "日曜日にギターをひきます。", sampleEn: "I play the guitar on Sunday." },
+                { word: "うたいます", meaning: "sing", sampleJp: "カラオケで日本の歌をうたいます。", sampleEn: "I sing Japanese songs at karaoke." },
+                { word: "あつめます", meaning: "collect", sampleJp: "切手をあつめています。", sampleEn: "I collect stamps." },
+                { word: "すてます", meaning: "throw away", sampleJp: "古い新聞をすてます。", sampleEn: "I throw away old newspapers." },
+                { word: "かえます", meaning: "exchange; change", sampleJp: "電車で座席をかえます。", sampleEn: "I change seats on the train." },
+                { word: "うんてんします", meaning: "drive", sampleJp: "父はトラックをうんてんします。", sampleEn: "My father drives a truck." },
+                { word: "さんぽします", meaning: "take a walk", sampleJp: "公園をさんぽします。", sampleEn: "I take a walk in the park." },
+                { word: "およぎます", meaning: "swim", sampleJp: "海でおよぎます。", sampleEn: "I swim in the ocean." },
+                { word: "はなします", meaning: "speak; talk", sampleJp: "英語ではなします。", sampleEn: "I speak in English." },
+                { word: "きります", meaning: "cut", sampleJp: "紙をはさみで切ります。", sampleEn: "I cut paper with scissors." },
+                { word: "とります", meaning: "take (photo)", sampleJp: "写真をたくさんとります。", sampleEn: "I take many photos." },
+                { word: "あけます", meaning: "open", sampleJp: "窓をあけます。", sampleEn: "I open the window." },
+                { word: "しめます", meaning: "close", sampleJp: "ドアをしめます。", sampleEn: "I close the door." },
+                { word: "いそぎます", meaning: "hurry", sampleJp: "毎朝電車にいそぎます。", sampleEn: "I hurry to the train every morning." },
+                { word: "まちます", meaning: "wait", sampleJp: "バス停で友達を待ちます。", sampleEn: "I wait for my friend at the bus stop." }
+            ];
+
+            // 間隔設定 (何語ごとに戻ってくるか)
+            const INTERVAL_HARD = 3;    // 3語後
+            const INTERVAL_UNSURE = 7;  // 7語後
+            const INTERVAL_EASY = 25;   // 25語後
+
+            new Vue({
+                el: '#app',
+                data: {
+                    direction: 'jp2en',          // 'jp2en' または 'en2jp'
+                    showAnswer: false,
+                    currentWord: null,
+                    // キュー: これから出題する単語の順番（インデックスではなくWordオブジェクトそのまま）
+                    upcomingQueue: [],
+                    // 履歴用: 単語と、次に出現させる位置を管理するために「待機リスト」形式を取る。
+                    // 簡単のため、単語を複数回キューに挿入する方式 (spaced repetition)
+                    // upcomingQueue は動的に伸び縮みする
+                    originalVocab: vocab,
+                },
+                computed: {
+                    // 現在表示するプロンプト (question)
+                    currentPrompt: function() {
+                        if (!this.currentWord) return '⋯';
+                        if (this.direction === 'jp2en') {
+                            return this.currentWord.word;      // 日本語
+                        } else {
+                            return this.currentWord.meaning;   // 英語
+                        }
+                    },
+                    totalWords: function() {
+                        return this.originalVocab.length;
+                    },
+                    upcomingCount: function() {
+                        return this.upcomingQueue.length;
+                    }
+                },
+                methods: {
+                    // 初期キューを作成 (ランダム順)
+                    buildInitialQueue: function() {
+                        // 元の配列をシャッフル
+                        const shuffled = [...this.originalVocab];
+                        for (let i = shuffled.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                        }
+                        this.upcomingQueue = shuffled.slice(); // 新しい配列
+                    },
+
+                    // 次の単語を currentWord にセット (upcomingQueue の先頭から取得)
+                    loadNextWord: function() {
+                        if (this.upcomingQueue.length === 0) {
+                            // 万が一空なら再構築するが、通常は起こらない
+                            this.buildInitialQueue();
+                        }
+                        // 先頭を取り出し currentWord に
+                        this.currentWord = this.upcomingQueue.shift();
+                        this.showAnswer = false;   // 新着は答えを隠す
+                    },
+
+                    // 答えを表示
+                    revealAnswer: function() {
+                        this.showAnswer = true;
+                    },
+
+                    // 難易度に応じて単語をキューに再挿入 (何語後に戻すか指定)
+                    reinsertWord: function(interval) {
+                        if (!this.currentWord) return;
+                        // 今の currentWord を interval 語後に挿入したい
+                        // 単純に待ち行列の interval-1 番目の後ろに追加（0なら先頭に追加）
+                        if (interval <= 0) {
+                            // 通常は使わないが安全のため
+                            this.upcomingQueue.unshift(this.currentWord);
+                        } else {
+                            // interval 語後に戻す: 現在のキューの先頭から数えてinterval番目の後ろ
+                            // つまり slice(0, interval) の後ろに追加
+                            const before = this.upcomingQueue.slice(0, interval);
+                            const after = this.upcomingQueue.slice(interval);
+                            // 新しい配列: before + [currentWord] + after
+                            this.upcomingQueue = [...before, this.currentWord, ...after];
+                        }
+                    },
+
+                    // むずかしい: 3語後
+                    rateHard: function() {
+                        if (!this.currentWord) return;
+                        this.reinsertWord(INTERVAL_HARD);
+                        this.loadNextWord(); // 次の単語へ
+                    },
+
+                    // ちょっと不安: 7語後
+                    rateUnsure: function() {
+                        if (!this.currentWord) return;
+                        this.reinsertWord(INTERVAL_UNSURE);
+                        this.loadNextWord();
+                    },
+
+                    // 簡単: 25語後
+                    rateEasy: function() {
+                        if (!this.currentWord) return;
+                        this.reinsertWord(INTERVAL_EASY);
+                        this.loadNextWord();
+                    },
+
+                    // 方向切り替え (そのまま現在の単語をリロード、答えは隠す)
+                    setDirection: function(dir) {
+                        if (this.direction === dir) return;
+                        this.direction = dir;
+                        // 表示中のカードを同じ単語で更新 (問題文が変わるだけ)
+                        // ただし答えは隠す（新しい方向で考えさせる）
+                        this.showAnswer = false;
+                    },
+
+                    // 必要に応じてキューリセット (最初に戻る、ランダム)
+                    resetQueue: function() {
+                        this.buildInitialQueue();
+                        this.loadNextWord();
+                    }
+                },
+                created: function() {
+                    // 初期化: キュー生成、最初の単語ロード
+                    this.buildInitialQueue();
+                    this.loadNextWord();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
